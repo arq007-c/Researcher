@@ -7,3 +7,5 @@ tmp/*
 logs/*
 *.tar.gz
 *.egg-info
+
+output/

@@ -1,34 +1,44 @@
-# Import necessary libraries
+import os
+import shutil
+from datetime import datetime
 from ai_researcher import CycleResearcher
-from ai_researcher.utils import print_paper_summary
 
 
-def test(topic, references_file, model='qwen/qwen3-235b-a22b-2507'):
-    # Initialize CycleResearcher with the default 12B model
+def test(topic, references_file, n_papers=1, model="qwen/qwen3-235b-a22b-2507"):
     researcher = CycleResearcher(model=model)
 
-    # Load references from BibTeX file
-    with open(references_file, 'r') as f:
+    with open(references_file, "r") as f:
         references_content = f.read()
 
-    # Generate a paper with specific references
     generated_papers = researcher.generate_paper(
-        topic = topic,
-        references = references_content,
-        n = 1  # Generate a single paper
+        topic=topic,
+        references=references_content,
+        n=n_papers,
     )
 
-    # Print summary of generated paper
-    # print_paper_summary(generated_papers[0])
-    for paper in generated_papers:
-        print(paper['generated_text'])
-        print('====================\n')
-        print('====================\n')
-        print('====================\n')
-        print('\n\n\n')
+    timestamp = datetime.now().strftime("%Y-%m-%d - %H:%M:%S.%f")
+    out_dir = os.path.join("output", timestamp)
+    os.makedirs(out_dir)
 
-if __name__ == '__main__':
+    with open(os.path.join(out_dir, "topic.txt"), "w") as f:
+        f.write(topic)
+
+    with open(os.path.join(out_dir, "model.txt"), "w") as f:
+        f.write(model)
+
+    shutil.copy(references_file, os.path.join(out_dir, os.path.basename(references_file)))
+
+    for i, paper in enumerate(generated_papers, start=1):
+        content = paper.get("latex") or paper.get("generated_text", "")
+        ext = ".tex" if paper.get("latex") else ".txt"
+        with open(os.path.join(out_dir, f"paper_{i}{ext}"), "w") as f:
+            f.write(content)
+
+    print(f"Saved {len(generated_papers)} paper(s) to {out_dir}")
+
+
+if __name__ == "__main__":
     test(
         topic="in-distribution and out-of-distribution performance correlation",
-        references_file='on-the-line.bib'
+        references_file="on-the-line.bib",
     )
