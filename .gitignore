@@ -1,0 +1,9 @@
+.env
+.vscode
+.venv
+
+__pycache__/
+tmp/*
+logs/*
+*.tar.gz
+*.egg-info
